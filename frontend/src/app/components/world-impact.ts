@@ -84,8 +84,9 @@ header { display: flex; flex-wrap: wrap; gap: 0.75rem; justify-content: space-be
 h2 { font-size: 1.05rem; margin: 0; }
 .sub, .muted, .why, .basis, small { color: var(--fs-muted); font-size: 0.8rem; }
 .sub { margin: 0.2rem 0 0; }
-.tools { display: flex; gap: 0.5rem; align-items: center; }
-.tools select { width: auto; max-width: 14rem; }
+.tools { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; max-width: 100%; }
+/* Shrinks with the screen, so the select fits even at 200% text on a phone. */
+.tools select { width: auto; min-width: 0; max-width: min(14rem, 100%); }
 .theme { border-top: 1px solid var(--fs-border); padding: 0.7rem 0 0.2rem; margin-top: 0.7rem; }
 h3 { font-size: 0.95rem; margin: 0 0 0.2rem; display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: baseline; }
 .why, .basis { margin: 0 0 0.2rem; }

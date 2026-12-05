@@ -67,8 +67,10 @@ const PAUSE_KEY = 'fs.tickerPaused';
     .tape-track { display: flex; width: max-content; height: 100%; animation: fs-marquee var(--tape-duration, 40s) linear infinite; }
     .tape:hover .tape-track, .tape:focus-within .tape-track, .tape.paused .tape-track { animation-play-state: paused; }
     .tape-list { display: flex; align-items: center; list-style: none; margin: 0; padding: 0 0.75rem 0 0; gap: 0.25rem; }
+    // position: relative keeps the visually hidden words inside the button, so they cannot stick out
+    // of the hand-scrolled band under reduced motion.
     .tape-item {
-      display: inline-flex; align-items: center; gap: 0.4rem; height: 1.7rem; padding: 0 0.6rem; border: 0; border-radius: 999px;
+      position: relative; display: inline-flex; align-items: center; gap: 0.4rem; height: 1.7rem; padding: 0 0.6rem; border: 0; border-radius: 999px;
       background: transparent; color: var(--fs-text); font-size: 0.78rem; white-space: nowrap;
       transition: background-color var(--fs-dur-1) ease;
       &:hover, &:focus-visible { background: var(--fs-surface-3); }
