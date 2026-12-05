@@ -10,7 +10,8 @@ test.describe('market pulse on Command Center', () => {
     await expect(map.locator('[data-symbol="NVDA"]')).toContainText('+1.84%');
     await expect(map.locator('[data-symbol="VOLV-B"]')).toHaveAttribute('data-heat', '1');
     await expect(map.locator('[data-symbol="BTCUSDT"]')).toHaveAttribute('data-heat', '-1');
-    await expect(map.getByRole('button', { name: /^BTCUSDT, −0\.92% today, 67234\.50 USDT\. Open in Markets$/ })).toBeVisible();
+    // The name is the visible text plus hidden words, so it contains what is shown (WCAG 2.5.3).
+    await expect(map.getByRole('button', { name: /^BTCUSDT ?, −0\.92% today, 67,234\.50 USDT ?\. Open in Markets$/ })).toBeVisible();
 
     const gainers = pulse.getByRole('list', { name: 'Top gainers today' }).getByRole('button');
     await expect(gainers).toHaveCount(2);

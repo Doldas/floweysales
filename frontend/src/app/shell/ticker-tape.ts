@@ -37,16 +37,18 @@ const PAUSE_KEY = 'fs.tickerPaused';
       </section>
     }
     <ng-template #item let-r let-copy="copy">
-      <button type="button" class="tape-item" [attr.tabindex]="copy ? -1 : null" (click)="open(r)" [attr.data-symbol]="r.symbol"
-              [attr.aria-label]="r.symbol + ' ' + (r.price | number: '1.2-4') + ' ' + (r.quote?.currency ?? '') + (r.dayPct === null ? '' : ', ' + pct(r) + ' today') + '. Open in Markets'">
+      <!-- The name comes from the visible text plus hidden words, so it always contains what is
+           shown (WCAG 2.5.3 Label in Name). -->
+      <button type="button" class="tape-item" [attr.tabindex]="copy ? -1 : null" (click)="open(r)" [attr.data-symbol]="r.symbol">
         @if (r.favorite) { <i class="bi bi-star-fill tape-star" aria-hidden="true"></i> }
         <span class="tape-sym">{{ r.symbol }}</span>
-        <span class="tape-price tabular" [class]="flash(r)">{{ r.price | number: '1.2-2' }}</span>
+        <span class="tape-price tabular" [class]="flash(r)">{{ r.price | number: '1.2-2' }}@if (r.quote?.currency) {<span class="visually-hidden">&#32;{{ r.quote?.currency }}</span>}</span>
         @if (r.dayPct !== null) {
           <span class="tape-chg tabular" [class.up]="r.dayPct > 0" [class.down]="r.dayPct < 0">
-            <i class="bi" [class.bi-caret-up-fill]="r.dayPct > 0" [class.bi-caret-down-fill]="r.dayPct < 0" [class.bi-dash]="r.dayPct === 0" aria-hidden="true"></i>{{ pct(r) }}
+            <i class="bi" [class.bi-caret-up-fill]="r.dayPct > 0" [class.bi-caret-down-fill]="r.dayPct < 0" [class.bi-dash]="r.dayPct === 0" aria-hidden="true"></i>{{ pct(r) }}<span class="visually-hidden">&#32;today</span>
           </span>
         }
+        <span class="visually-hidden">. Open in Markets</span>
         @if (r.live) { <span class="fs-pulse tape-live" aria-hidden="true"></span> }
       </button>
     </ng-template>

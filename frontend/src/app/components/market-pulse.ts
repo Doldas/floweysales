@@ -40,11 +40,15 @@ const LEGEND = [-3, -2, -1, 0, 1, 2, 3];
           <ul class="heat-grid fs-stagger" aria-label="Day change heatmap">
             @for (r of rows(); track r.key) {
               <li>
-                <button type="button" class="heat-tile" [attr.data-symbol]="r.symbol" [attr.data-heat]="heat(r)" (click)="open(r)"
-                        [attr.aria-label]="tileLabel(r)">
-                  <span class="heat-sym">@if (r.favorite) { <i class="bi bi-star-fill" aria-hidden="true"></i> }{{ r.symbol }}</span>
-                  <span class="heat-pct tabular">{{ pct(r.dayPct) }}</span>
-                  <span class="heat-price tabular" [class]="flash(r)">{{ r.price | number: '1.2-2' }} <small>{{ r.quote?.currency }}</small></span>
+                <!-- Named by its visible text plus hidden words (WCAG 2.5.3 Label in Name). -->
+                <button type="button" class="heat-tile" [attr.data-symbol]="r.symbol" [attr.data-heat]="heat(r)" (click)="open(r)">
+                  <span class="heat-sym">@if (r.favorite) { <i class="bi bi-star-fill" aria-hidden="true"></i> }{{ r.symbol }}<span class="visually-hidden">,</span></span>
+                  @if (r.dayPct === null) {
+                    <span class="heat-pct tabular"><span aria-hidden="true">{{ pct(r.dayPct) }}</span><span class="visually-hidden">no day change yet,</span></span>
+                  } @else {
+                    <span class="heat-pct tabular">{{ pct(r.dayPct) }}<span class="visually-hidden">&#32;today,</span></span>
+                  }
+                  <span class="heat-price tabular" [class]="flash(r)">{{ r.price | number: '1.2-2' }} <small>{{ r.quote?.currency }}</small><span class="visually-hidden">. Open in Markets</span></span>
                 </button>
               </li>
             }
@@ -148,11 +152,6 @@ export class MarketPulseComponent {
   pct(p: number | null): string { return signedPercent(p); }
   flash(r: BoardRow): string { return flashClass(r.entry); }
   barWidth(m: Mover<BoardRow>): number { return this.maxMove() ? Math.max(4, (Math.abs(m.pct) / this.maxMove()) * 100) : 0; }
-
-  tileLabel(r: BoardRow): string {
-    const change = r.dayPct === null ? 'no day change yet' : `${signedPercent(r.dayPct)} today`;
-    return `${r.symbol}, ${change}, ${r.price.toFixed(2)} ${r.quote?.currency ?? ''}. Open in Markets`.replace(/ +\./, '.');
-  }
 
   open(r: BoardRow): void {
     this.market.view({ symbol: r.symbol, provider: r.provider });

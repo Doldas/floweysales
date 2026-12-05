@@ -20,6 +20,15 @@ let checks = 0;
 async function audit(page, label, selector = 'fse-flow-studio') {
   checks++;
   await page.waitForTimeout(150);
+  // Let entrance animations (page fade-up, staggered cards) finish: axe measures colours as
+  // painted, so a half-faded block would read as low contrast. Endless decorations are skipped,
+  // and the wait is capped in case an animation is paused.
+  await page.evaluate(() => Promise.race([
+    Promise.all(document.getAnimations()
+      .filter(a => a.effect?.getComputedTiming().endTime !== Infinity)
+      .map(a => a.finished.catch(() => undefined))),
+    new Promise(resolve => setTimeout(resolve, 3000)),
+  ]));
   const result = await page.evaluate(async ({ selector, tags }) => {
     const r = await window.axe.run(document.querySelector(selector), { runOnly: { type: 'tag', values: tags } });
     return r.violations.map(v => ({ id: v.id, impact: v.impact, help: v.help, targets: v.nodes.slice(0, 5).map(n => n.target.join(' ')) }));
