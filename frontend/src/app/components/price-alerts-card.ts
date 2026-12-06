@@ -24,7 +24,7 @@ interface AlertRow { alert: PriceAlert; price: number; near: number; status: str
       </div>
       <div class="card-body">
         @if (!rows().length) {
-          <p class="text-muted small mb-0">No alerts yet. Set one with the bell beside the price in <a routerLink="/markets">Markets</a>.</p>
+          <p class="text-muted small mb-0">No alerts yet. Set one with the bell beside the price in <a routerLink="/markets" class="text-decoration-underline">Markets</a>.</p>
         } @else {
           <ul class="alert-rows fs-stagger" aria-label="Price alerts">
             @for (r of rows(); track r.alert.id) {

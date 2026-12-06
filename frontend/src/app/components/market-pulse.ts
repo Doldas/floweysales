@@ -40,11 +40,15 @@ const LEGEND = [-3, -2, -1, 0, 1, 2, 3];
           <ul class="heat-grid fs-stagger" aria-label="Day change heatmap">
             @for (r of rows(); track r.key) {
               <li>
-                <button type="button" class="heat-tile" [attr.data-symbol]="r.symbol" [attr.data-heat]="heat(r)" (click)="open(r)"
-                        [attr.aria-label]="tileLabel(r)">
-                  <span class="heat-sym">@if (r.favorite) { <i class="bi bi-star-fill" aria-hidden="true"></i> }{{ r.symbol }}</span>
-                  <span class="heat-pct tabular">{{ pct(r.dayPct) }}</span>
-                  <span class="heat-price tabular" [class]="flash(r)">{{ r.price | number: '1.2-2' }} <small>{{ r.quote?.currency }}</small></span>
+                <!-- Named by its visible text plus hidden words (WCAG 2.5.3 Label in Name). -->
+                <button type="button" class="heat-tile" [attr.data-symbol]="r.symbol" [attr.data-heat]="heat(r)" (click)="open(r)">
+                  <span class="heat-sym">@if (r.favorite) { <i class="bi bi-star-fill" aria-hidden="true"></i> }{{ r.symbol }}<span class="visually-hidden">,</span></span>
+                  @if (r.dayPct === null) {
+                    <span class="heat-pct tabular"><span aria-hidden="true">{{ pct(r.dayPct) }}</span><span class="visually-hidden">no day change yet,</span></span>
+                  } @else {
+                    <span class="heat-pct tabular">{{ pct(r.dayPct) }}<span class="visually-hidden">&#32;today,</span></span>
+                  }
+                  <span class="heat-price tabular" [class]="flash(r)">{{ r.price | number: '1.2-2' }} <small>{{ r.quote?.currency }}</small><span class="visually-hidden">. Open in Markets</span></span>
                 </button>
               </li>
             }
@@ -92,7 +96,7 @@ const LEGEND = [-3, -2, -1, 0, 1, 2, 3];
     .heat-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(7.25rem, 100%), 1fr)); gap: 0.5rem; }
     .heat-tile {
       --heat: var(--fs-surface-3);
-      display: flex; flex-direction: column; align-items: flex-start; gap: 0.1rem; width: 100%; min-height: 4.6rem; padding: 0.55rem 0.7rem;
+      position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 0.1rem; width: 100%; min-height: 4.6rem; padding: 0.55rem 0.7rem;
       border: 1px solid color-mix(in srgb, var(--fs-text) 8%, transparent); border-radius: 0.7rem; color: var(--fs-text); text-align: left;
       background: linear-gradient(160deg, color-mix(in srgb, var(--heat) 100%, transparent), color-mix(in srgb, var(--heat) 70%, var(--fs-surface)));
       transition: transform var(--fs-dur-2) var(--fs-ease-out), box-shadow var(--fs-dur-2) ease, border-color var(--fs-dur-2) ease;
@@ -148,11 +152,6 @@ export class MarketPulseComponent {
   pct(p: number | null): string { return signedPercent(p); }
   flash(r: BoardRow): string { return flashClass(r.entry); }
   barWidth(m: Mover<BoardRow>): number { return this.maxMove() ? Math.max(4, (Math.abs(m.pct) / this.maxMove()) * 100) : 0; }
-
-  tileLabel(r: BoardRow): string {
-    const change = r.dayPct === null ? 'no day change yet' : `${signedPercent(r.dayPct)} today`;
-    return `${r.symbol}, ${change}, ${r.price.toFixed(2)} ${r.quote?.currency ?? ''}. Open in Markets`.replace(/ +\./, '.');
-  }
 
   open(r: BoardRow): void {
     this.market.view({ symbol: r.symbol, provider: r.provider });
